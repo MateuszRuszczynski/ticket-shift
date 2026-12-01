@@ -38,3 +38,10 @@ Decision: Version 1 does not include email ingestion, automatic AI replies, AI a
 Alternatives considered: Including attachments in AI analysis, automatic replies for simple questions, and a full enterprise support workflow.
 Why I chose this solution: These features would increase scope without being necessary for the core value: create a ticket, analyze it with AI, review the draft, and send a controlled answer.
 Trade-off I accept: The project is less complete than a production support platform. I accept this because a small, finished, well-explained project is better for a portfolio than a large unfinished one.
+
+
+Authentication
+Decision: Use a short-lived JWT access token (30 minutes) issued by POST /auth/login. Version 1 has no refresh token. Customers register themselves with POST /auth/register and always get the customer role; support agent accounts are not created through the public API.
+Alternatives considered: Access token plus rotating refresh token stored in the database; server-side sessions with cookies; letting the client choose its role at registration.
+Why I chose this solution: A safe refresh token needs server-side storage, rotation, and revocation (new table, migration, and endpoints). That is more scope than the core ticket flow needs for up to 100 users. Letting the client pick a role would let anyone become a support agent.
+Trade-off I accept: Users must log in again after the token expires. The token cannot be revoked before it expires. The schema leaves room to add an optional refresh_token later without breaking clients.
