@@ -4,10 +4,8 @@ from datetime import UTC, datetime, timedelta
 import jwt
 from pwdlib import PasswordHash
 
-_password_hash = PasswordHash.recommended()  # argon2id
+_password_hash = PasswordHash.recommended()
 
-# Hash used to burn the same CPU time when the user does not exist,
-# so login timing does not reveal which emails are registered.
 _DUMMY_HASH = _password_hash.hash("dummy-password-for-timing")
 
 
@@ -16,7 +14,6 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, password_hash: str | None) -> bool:
-    """Verify a password. Pass None for an unknown user to keep timing constant."""
     if password_hash is None:
         _password_hash.verify(password, _DUMMY_HASH)
         return False
@@ -25,7 +22,6 @@ def verify_password(password: str, password_hash: str | None) -> bool:
 
 def create_access_token(
     user_id: uuid.UUID,
-    *,
     secret_key: str,
     algorithm: str,
     expires_delta: timedelta,
@@ -36,9 +32,8 @@ def create_access_token(
 
 
 def decode_access_token(
-    token: str, *, secret_key: str, algorithm: str
+    token: str, secret_key: str, algorithm: str
 ) -> uuid.UUID | None:
-    """Return the user id from a valid token, or None if invalid/expired."""
     try:
         payload = jwt.decode(
             token,
